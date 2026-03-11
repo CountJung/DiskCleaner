@@ -1,0 +1,169 @@
+<UserControl x:Class="DiskCleaner.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             DataContext="{Binding SettingsViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Background="{DynamicResource AppPageBackgroundBrush}">
+        <Grid Margin="0,0,8,8"
+              Background="{DynamicResource AppPageBackgroundBrush}"
+              VerticalAlignment="Top">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="20" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel>
+                <TextBlock FontSize="28" FontWeight="SemiBold" Text="Settings" />
+                <TextBlock Margin="0,8,0,0"
+                           Foreground="{DynamicResource AppSecondaryTextBrush}"
+                           Text="Theme mode is already active. Additional scan and logging settings can be expanded here next." />
+            </StackPanel>
+
+            <Grid Grid.Row="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ui:Card Grid.Row="0" Grid.Column="0" Padding="20">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Theme Mode" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Text="Choose whether the app follows the system theme or stays pinned to light or dark mode." />
+                        <ComboBox Width="180"
+                                  Margin="0,12,0,0"
+                                  DisplayMemberPath="DisplayName"
+                                  ItemsSource="{Binding ThemeModes}"
+                                  SelectedItem="{Binding SelectedThemeMode, Mode=TwoWay}" />
+                        <TextBlock Margin="0,20,0,0" FontSize="18" FontWeight="SemiBold" Text="Current Theme" />
+                        <TextBlock Margin="0,8,0,0" Text="{Binding CurrentThemeDescription}" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Grid.Row="0" Grid.Column="2" Padding="20">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Large File Threshold" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Text="Files larger than this threshold are classified as Large Files during the next scan." />
+                        <TextBlock Margin="0,12,0,0"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding LargeFileThresholdMb, StringFormat={}{0} MB}" />
+                        <Slider Minimum="32"
+                                Maximum="2048"
+                                TickFrequency="32"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding LargeFileThresholdMb, Mode=TwoWay}" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Grid.Row="2"
+                         Grid.Column="0"
+                         Grid.ColumnSpan="3"
+                         Padding="20">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Scan Targets" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Text="Enable only the locations you want to include in the next scan. This section uses the full row so long content stays visually balanced." />
+                        <TextBlock Margin="0,8,0,0"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding EnabledScanTargetCount, StringFormat={}{0} targets enabled}" />
+                        <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding ScanTargetOptions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,10"
+                                            Padding="12"
+                                            Width="420"
+                                            MinWidth="320"
+                                            Background="{DynamicResource AppSurfaceAltBrush}"
+                                            BorderBrush="{DynamicResource AppBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="10">
+                                        <StackPanel>
+                                            <CheckBox Content="{Binding DisplayName}"
+                                                      FontWeight="SemiBold"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                                            <TextBlock Margin="0,6,0,0"
+                                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                                       TextWrapping="Wrap"
+                                                       Text="{Binding RootPath}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Grid.Row="4" Grid.Column="0" Padding="20">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Log Directory" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding LogDirectoryPath}" />
+                        <TextBlock Margin="0,16,0,0" FontSize="18" FontWeight="SemiBold" Text="Retention Days" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   Text="{Binding LogRetentionDays, StringFormat={}{0} days}" />
+                        <Slider Minimum="1"
+                                Maximum="60"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding LogRetentionDays, Mode=TwoWay}" />
+                        <TextBlock Margin="0,16,0,0" FontSize="18" FontWeight="SemiBold" Text="Max File Size" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   Text="{Binding LogFileSizeLimitMb, StringFormat={}{0} MB}" />
+                        <Slider Minimum="1"
+                                Maximum="100"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding LogFileSizeLimitMb, Mode=TwoWay}" />
+                        <ui:Button Width="150"
+                                   Margin="0,12,0,0"
+                                   Command="{Binding OpenLogFolderCommand}"
+                                   Content="Open Log Folder" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Grid.Row="4" Grid.Column="2" Padding="20">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Logging Notes" />
+                        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap"
+                                   Text="- Logs are written to the running application directory under /log." />
+                        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="- Retention days map to the number of daily rolling log files kept." />
+                        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="- Size changes apply immediately to new log rollovers." />
+                    </StackPanel>
+                </ui:Card>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
