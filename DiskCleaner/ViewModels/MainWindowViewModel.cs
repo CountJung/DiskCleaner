@@ -30,6 +30,7 @@ public sealed class MainWindowViewModel : ObservableObject
     private long _totalScannedBytes;
     private ThemeModeOption? _selectedThemeMode;
     private CleanupSummary? _lastCleanupSummary;
+    private bool _isPopulatingScanResults;
     private static readonly EmptyDirectoryCleanupMode DefaultEmptyDirectoryCleanupMode = EmptyDirectoryCleanupMode.None;
 
     public MainWindowViewModel(
@@ -370,10 +371,34 @@ public sealed class MainWindowViewModel : ObservableObject
         try
         {
             var result = await _scanService.ScanAsync(_scanCancellationTokenSource.Token, progress);
+            var populationStopwatch = Stopwatch.StartNew();
 
-            foreach (var item in result.Items.OrderByDescending(item => item.SizeBytes))
+            _isPopulatingScanResults = true;
+
+            try
             {
-                ScanItems.Add(item);
+                var orderedItems = result.Items.OrderByDescending(item => item.SizeBytes).ToList();
+                const int batchSize = 250;
+
+                for (var index = 0; index < orderedItems.Count; index += batchSize)
+                {
+                    foreach (var item in orderedItems.Skip(index).Take(batchSize))
+                    {
+                        ScanItems.Add(item);
+                    }
+
+                    StatusMessage = $"Rendering results {Math.Min(index + batchSize, orderedItems.Count):N0}/{orderedItems.Count:N0}...";
+
+                    if (index + batchSize < orderedItems.Count)
+                    {
+                        await Task.Yield();
+                    }
+                }
+            }
+            finally
+            {
+                _isPopulatingScanResults = false;
+                RefreshSelectionState();
             }
 
             foreach (var summary in result.CategorySummaries)
@@ -400,6 +425,7 @@ public sealed class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(LargestItemSizeDisplay));
             OnPropertyChanged(nameof(LargestItemPath));
 
+            Log.Information("UI scan result population completed in {ElapsedMilliseconds} ms", populationStopwatch.ElapsedMilliseconds);
             Log.Information("UI scan completed. Files: {FileCount}, Categories: {CategoryCount}", result.TotalFileCount, result.CategorySummaries.Count);
         }
         catch (OperationCanceledException)
@@ -545,7 +571,10 @@ public sealed class MainWindowViewModel : ObservableObject
             }
         }
 
-        RefreshSelectionState();
+        if (!_isPopulatingScanResults)
+        {
+            RefreshSelectionState();
+        }
     }
 
     private void OnScanItemPropertyChanged(object? sender, PropertyChangedEventArgs e)

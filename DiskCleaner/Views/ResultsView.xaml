@@ -99,16 +99,36 @@
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
                           CanUserDeleteRows="False"
+                          EnableColumnVirtualization="True"
+                          EnableRowVirtualization="True"
                           HeadersVisibility="Column"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto"
                           IsReadOnly="False"
                           MinColumnWidth="100"
+                          ScrollViewer.CanContentScroll="True"
                           VerticalAlignment="Top"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
                           ItemsSource="{Binding ScanItemsView}"
                           SelectionMode="Single">
                     <DataGrid.Columns>
-                        <DataGridCheckBoxColumn Binding="{Binding IsSelected, Mode=TwoWay}" Header="Select" Width="70" />
+                        <DataGridTemplateColumn Width="70" CanUserSort="False">
+                            <DataGridTemplateColumn.HeaderTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center"
+                                              IsThreeState="True"
+                                              IsChecked="{Binding DataContext.AreAllVisibleItemsSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.HeaderTemplate>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center"
+                                              Focusable="False"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Binding="{Binding Name}" Header="File Name" Width="SizeToHeader" MinWidth="180" />
                         <DataGridTextColumn Binding="{Binding CategoryDisplayName}" Header="Category" Width="SizeToHeader" MinWidth="140" />
                         <DataGridTextColumn Binding="{Binding DisplaySize}" Header="Size" Width="SizeToHeader" MinWidth="110" />

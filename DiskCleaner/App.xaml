@@ -83,6 +83,49 @@
                 <Setter Property="Foreground" Value="{DynamicResource AppPrimaryTextBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridColumnHeader">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="8,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <ContentPresenter VerticalAlignment="Center"
+                                                      RecognizesAccessKey="True" />
+
+                                    <Path x:Name="SortArrow"
+                                          Grid.Column="1"
+                                          Width="8"
+                                          Height="6"
+                                          Margin="8,0,0,0"
+                                          VerticalAlignment="Center"
+                                          Data="M 0 6 L 4 0 L 8 6 Z"
+                                          Fill="{DynamicResource AppPrimaryTextBrush}"
+                                          Opacity="0" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="SortDirection" Value="Ascending">
+                                    <Setter TargetName="SortArrow" Property="Opacity" Value="1" />
+                                </Trigger>
+                                <Trigger Property="SortDirection" Value="Descending">
+                                    <Setter TargetName="SortArrow" Property="Opacity" Value="1" />
+                                    <Setter TargetName="SortArrow" Property="RenderTransform">
+                                        <Setter.Value>
+                                            <RotateTransform Angle="180" CenterX="4" CenterY="3" />
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
             <Style TargetType="DataGridRow">

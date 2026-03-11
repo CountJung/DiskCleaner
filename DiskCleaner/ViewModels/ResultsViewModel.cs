@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Data;
+using System.Windows.Threading;
 
 namespace DiskCleaner.ViewModels;
 
@@ -12,6 +13,9 @@ public sealed partial class ResultsViewModel : ObservableObject
 {
     private readonly MainWindowViewModel _shell;
     private readonly ICollectionView _scanItemsView;
+    private readonly DispatcherTimer _refreshTimer;
+    private bool _isSynchronizingSelectAll;
+    private bool? _areAllVisibleItemsSelected = false;
 
     public ResultsViewModel(MainWindowViewModel shell)
     {
@@ -19,8 +23,25 @@ public sealed partial class ResultsViewModel : ObservableObject
         _scanItemsView = CollectionViewSource.GetDefaultView(_shell.ScanItems);
         _scanItemsView.Filter = FilterScanItem;
 
+        _refreshTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(120)
+        };
+        _refreshTimer.Tick += (_, _) =>
+        {
+            _refreshTimer.Stop();
+            RefreshViewCore();
+        };
+
         _shell.ScanItems.CollectionChanged += OnScanItemsCollectionChanged;
         _shell.CategorySummaries.CollectionChanged += OnCategorySummariesCollectionChanged;
+
+        foreach (var item in _shell.ScanItems)
+        {
+            item.PropertyChanged += OnScanItemPropertyChanged;
+        }
+
+        UpdateSelectAllState();
     }
 
     [ObservableProperty]
@@ -29,6 +50,23 @@ public sealed partial class ResultsViewModel : ObservableObject
     [ObservableProperty]
     private string selectedCategory = "All Categories";
 
+    public bool? AreAllVisibleItemsSelected
+    {
+        get => _areAllVisibleItemsSelected;
+        set
+        {
+            if (SetProperty(ref _areAllVisibleItemsSelected, value) && !_isSynchronizingSelectAll && value is not null)
+            {
+                foreach (var item in _scanItemsView.Cast<ScanItem>())
+                {
+                    item.IsSelected = value.Value;
+                }
+
+                ScheduleRefresh();
+            }
+        }
+    }
+
     public ICollectionView ScanItemsView => _scanItemsView;
 
     public ObservableCollection<string> CategoryOptions =>
@@ -36,7 +74,7 @@ public sealed partial class ResultsViewModel : ObservableObject
 
     public string ResultCountDisplay => VisibleItemCount.ToString("N0");
 
-    public string TotalSizeDisplay => ByteSizeFormatter.Format(VisibleSizeBytes);
+    public string TotalSizeDisplay => ByteSizeFormatter.Format(VisibleItemCount);
 
     public int VisibleItemCount => _scanItemsView.Cast<ScanItem>().Count();
 
@@ -44,12 +82,12 @@ public sealed partial class ResultsViewModel : ObservableObject
 
     partial void OnFilterTextChanged(string value)
     {
-        RefreshView();
+        ScheduleRefresh();
     }
 
     partial void OnSelectedCategoryChanged(string value)
     {
-        RefreshView();
+        ScheduleRefresh();
     }
 
     private bool FilterScanItem(object item)
@@ -69,16 +107,40 @@ public sealed partial class ResultsViewModel : ObservableObject
         return matchesText && matchesCategory;
     }
 
-    private void RefreshView()
+    private void ScheduleRefresh()
+    {
+        _refreshTimer.Stop();
+        _refreshTimer.Start();
+    }
+
+    private void RefreshViewCore()
     {
         _scanItemsView.Refresh();
+
         OnPropertyChanged(nameof(ResultCountDisplay));
         OnPropertyChanged(nameof(TotalSizeDisplay));
+        UpdateSelectAllState();
     }
 
     private void OnScanItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        RefreshView();
+        if (e.OldItems is not null)
+        {
+            foreach (ScanItem item in e.OldItems)
+            {
+                item.PropertyChanged -= OnScanItemPropertyChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (ScanItem item in e.NewItems)
+            {
+                item.PropertyChanged += OnScanItemPropertyChanged;
+            }
+        }
+
+        ScheduleRefresh();
     }
 
     private void OnCategorySummariesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -90,6 +152,30 @@ public sealed partial class ResultsViewModel : ObservableObject
             SelectedCategory = "All Categories";
         }
 
-        RefreshView();
+        ScheduleRefresh();
+    }
+
+    private void OnScanItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ScanItem.IsSelected))
+        {
+            UpdateSelectAllState();
+        }
+    }
+
+    private void UpdateSelectAllState()
+    {
+        var visibleItems = _scanItemsView.Cast<ScanItem>().ToList();
+        bool? nextValue = visibleItems.Count == 0
+            ? false
+            : visibleItems.All(item => item.IsSelected)
+                ? true
+                : visibleItems.Any(item => item.IsSelected)
+                    ? null
+                    : false;
+
+        _isSynchronizingSelectAll = true;
+        SetProperty(ref _areAllVisibleItemsSelected, nextValue, nameof(AreAllVisibleItemsSelected));
+        _isSynchronizingSelectAll = false;
     }
 }
