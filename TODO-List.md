@@ -17,7 +17,7 @@
 
 | 단계 | 목표 | 핵심 산출물 | 상태 |
 | --- | --- | --- | --- |
-| Phase 0 | 기본 환경 및 구조 준비 | 솔루션, 프로젝트, 폴더 구조, 패키지 | In Progress |
+| Phase 0 | 기본 환경 및 구조 준비 | 솔루션, 프로젝트, 폴더 구조, 패키지 | Completed |
 | Phase 1 | 파일 스캔 엔진 구현 | 스캔 서비스, 분류 규칙, 진행률/취소 지원 | Completed |
 | Phase 2 | 결과 데이터 모델 정리 | 스캔 결과 모델, 카테고리 모델, 요약 모델 | Completed |
 | Phase 3 | WPF UI 결과 표시 | 기본 뷰, ViewModel, 목록/카드 표시 | Completed |
@@ -76,7 +76,7 @@ MasterPlan에 정의된 기술 스택과 폴더 구조를 갖춘 초기 프로�
   - [x] Services
   - [x] Core
   - [x] Utilities
-- [ ] NuGet 패키지 추가
+- [x] NuGet 패키지 추가
   - [x] CommunityToolkit.Mvvm
   - [x] Serilog
   - [x] WPF UI 호환 패키지 검증 및 추가
@@ -100,7 +100,7 @@ MasterPlan에 정의된 기술 스택과 폴더 구조를 갖춘 초기 프로�
 - [x] 프로젝트가 빌드된다.
 - [x] 필수 패키지가 복원된다.
 - [x] 관리자 권한 요청 설정이 반영된다.
-- [ ] 기본 실행 화면이 열린다.
+- [x] 기본 실행 화면이 열린다.
 
 ---
 
@@ -135,13 +135,14 @@ MasterPlan에 정의된 기술 스택과 폴더 구조를 갖춘 초기 프로�
 - [x] 브라우저 캐시 경로 수집 방식 확정
 - [x] 스캔 대상 on/off 및 Large File 임계값을 설정에서 조정 가능하도록 구조 확장
 - [x] 설정값 영구 저장 구조 추가
+- [x] Settings에서 사용자 지정 폴더를 추가/제거하고 다음 스캔 대상에 포함하는 기능 추가
 
 권장 구현 단위:
 
 - [x] IScanService 인터페이스 정의
 - [x] FileScanService 구현
 - [x] ScanTargetProvider 구현
-- [ ] FileCategoryClassifier 구현
+- [x] 파일 분류 로직 구현
 
 완료 기준:
 
@@ -335,6 +336,7 @@ UI와 삭제 엔진이 공통으로 사용할 결과 구조를 안정적으로 �
 - [x] MasterPlan 분석 완료
 - [x] 개발 단계별 TODO 분해 완료
 - [x] Phase 0 시작
+- [x] Phase 0 완료
 - [x] Phase 1 완료
 - [x] Phase 1 시작
 - [x] Phase 2 완료

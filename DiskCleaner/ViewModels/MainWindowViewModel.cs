@@ -18,6 +18,7 @@ public sealed class MainWindowViewModel : ObservableObject
     private readonly IScanService _scanService;
     private readonly ICleanupService _cleanupService;
     private readonly IConfirmationService _confirmationService;
+    private readonly IFolderPickerService _folderPickerService;
     private readonly IThemeService _themeService;
     private readonly IScanSettingsService _scanSettingsService;
     private CancellationTokenSource? _scanCancellationTokenSource;
@@ -33,18 +34,21 @@ public sealed class MainWindowViewModel : ObservableObject
     private bool _isPopulatingScanResults;
     private bool _isUpdatingSelectionState;
     private long _baselineScanBytes;
+    private string _scanTargetStatusMessage = "기본 정리 대상과 사용자 지정 폴더를 다음 스캔에 포함할 수 있습니다.";
     private static readonly EmptyDirectoryCleanupMode DefaultEmptyDirectoryCleanupMode = EmptyDirectoryCleanupMode.None;
 
     public MainWindowViewModel(
         IScanService scanService,
         ICleanupService cleanupService,
         IConfirmationService confirmationService,
+        IFolderPickerService folderPickerService,
         IThemeService themeService,
         IScanSettingsService scanSettingsService)
     {
         _scanService = scanService;
         _cleanupService = cleanupService;
         _confirmationService = confirmationService;
+        _folderPickerService = folderPickerService;
         _themeService = themeService;
         _scanSettingsService = scanSettingsService;
 
@@ -52,6 +56,8 @@ public sealed class MainWindowViewModel : ObservableObject
         CancelScanCommand = new RelayCommand(CancelScan, CanCancelScan);
         CleanupSelectedCommand = new AsyncRelayCommand(CleanupSelectedAsync, CanCleanupSelected);
         OpenLogFolderCommand = new RelayCommand(OpenLogFolder);
+        AddCustomScanTargetCommand = new RelayCommand(AddCustomScanTarget);
+        RemoveCustomScanTargetCommand = new RelayCommand<ScanTargetOption?>(RemoveCustomScanTarget);
         ScanItems = new ObservableCollection<ScanItem>();
         CategorySummaries = new ObservableCollection<CategorySummary>();
         LargestItems = new ObservableCollection<LargestItem>();
@@ -104,6 +110,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
             OnPropertyChanged(nameof(ScanTargetOptions));
             OnPropertyChanged(nameof(EnabledScanTargetCount));
+            OnPropertyChanged(nameof(CustomScanTargetCount));
         };
 
         DashboardViewModel = new DashboardViewModel(this);
@@ -120,6 +127,10 @@ public sealed class MainWindowViewModel : ObservableObject
     public IAsyncRelayCommand CleanupSelectedCommand { get; }
 
     public IRelayCommand OpenLogFolderCommand { get; }
+
+    public IRelayCommand AddCustomScanTargetCommand { get; }
+
+    public IRelayCommand<ScanTargetOption?> RemoveCustomScanTargetCommand { get; }
 
     public ObservableCollection<ScanItem> ScanItems { get; }
 
@@ -378,6 +389,14 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public int EnabledScanTargetCount => ScanTargetOptions.Count(item => item.IsEnabled);
 
+    public int CustomScanTargetCount => ScanTargetOptions.Count(item => item.IsCustom);
+
+    public string ScanTargetStatusMessage
+    {
+        get => _scanTargetStatusMessage;
+        private set => SetProperty(ref _scanTargetStatusMessage, value);
+    }
+
     public long MaxCategorySizeBytes => CategorySummaries.Count == 0 ? 1 : CategorySummaries.Max(item => item.TotalSizeBytes);
 
     public bool HasVisualizationData => CategorySummaries.Count > 0;
@@ -586,6 +605,42 @@ public sealed class MainWindowViewModel : ObservableObject
             FileName = LogDirectoryPath,
             UseShellExecute = true
         });
+    }
+
+    private void AddCustomScanTarget()
+    {
+        var selectedFolder = _folderPickerService.PickFolder();
+        if (string.IsNullOrWhiteSpace(selectedFolder))
+        {
+            ScanTargetStatusMessage = "사용자 지정 폴더 추가가 취소되었습니다.";
+            return;
+        }
+
+        _scanSettingsService.TryAddCustomTarget(selectedFolder, out _, out var message);
+        ScanTargetStatusMessage = message;
+
+        OnPropertyChanged(nameof(ScanTargetOptions));
+        OnPropertyChanged(nameof(EnabledScanTargetCount));
+        OnPropertyChanged(nameof(CustomScanTargetCount));
+    }
+
+    private void RemoveCustomScanTarget(ScanTargetOption? option)
+    {
+        if (option is null)
+        {
+            return;
+        }
+
+        if (_scanSettingsService.RemoveCustomTarget(option))
+        {
+            ScanTargetStatusMessage = "사용자 지정 폴더가 제거되었습니다.";
+            OnPropertyChanged(nameof(ScanTargetOptions));
+            OnPropertyChanged(nameof(EnabledScanTargetCount));
+            OnPropertyChanged(nameof(CustomScanTargetCount));
+            return;
+        }
+
+        ScanTargetStatusMessage = "기본 제공 스캔 대상은 제거할 수 없습니다.";
     }
 
     private void OnScanTargetOptionPropertyChanged(object? sender, PropertyChangedEventArgs e)

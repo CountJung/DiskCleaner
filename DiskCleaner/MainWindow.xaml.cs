@@ -21,6 +21,7 @@ public partial class MainWindow : FluentWindow
             new FileScanService(scanTargetProvider, scanSettingsService),
             new CleanupService(),
             new MessageBoxConfirmationService(),
+            new FolderPickerService(),
             themeService,
             scanSettingsService);
     }

@@ -7,6 +7,7 @@ public enum ScanCategory
     BrowserCache,
     WindowsUpdateCache,
     RecycleBin,
+    CustomFolder,
     LogFiles,
     LargeFiles,
     Unknown

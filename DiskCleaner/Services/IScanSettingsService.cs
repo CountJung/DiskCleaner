@@ -15,6 +15,10 @@ public interface IScanSettingsService
 
     ObservableCollection<ScanTargetOption> ScanTargetOptions { get; }
 
+    bool TryAddCustomTarget(string rootPath, out ScanTargetOption? addedOption, out string message);
+
+    bool RemoveCustomTarget(ScanTargetOption option);
+
     AppSettingsSnapshot CreateSnapshot();
 
     void Save();

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using DiskCleaner.Utilities;
 
 namespace DiskCleaner.Models;
 
@@ -11,6 +12,12 @@ public sealed partial class ScanTargetOption : ObservableObject
     public required ScanCategory Category { get; init; }
 
     public bool Recursive { get; init; } = true;
+
+    public bool IsCustom { get; init; }
+
+    public string CategoryDisplayName => Category.GetDisplayName();
+
+    public string TargetKindDisplayName => IsCustom ? "Custom folder" : "Built-in target";
 
     [ObservableProperty]
     private bool isEnabled = true;

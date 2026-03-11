@@ -21,6 +21,7 @@ The project follows a safety-first approach:
 The current implementation focuses on four practical goals:
 
 1. Scan common cleanup targets such as temp folders, browser cache, Windows Update cache, and Recycle Bin.
+2. Allow adding custom folders from Settings so the scan scope can be extended deliberately.
 2. Classify removable files into categories that are easy to review.
 3. Let the user manually choose which files to delete.
 4. Keep the application stable and readable even when the window is resized.
@@ -30,6 +31,7 @@ The current implementation focuses on four practical goals:
 #### 3.1 Scan Engine
 
 - Scans default cleanup targets asynchronously
+- Supports user-selected custom folders from Settings
 - Supports cancellation during scan
 - Reports current path, processed file count, and total size
 - Skips inaccessible files and directories without crashing
@@ -53,6 +55,7 @@ The current implementation focuses on four practical goals:
 
 - Supports System, Light, and Dark theme modes
 - Allows enabling or disabling scan targets from Settings
+- Allows adding and removing custom scan folders from Settings
 - Allows changing the Large Files threshold from Settings
 - Exposes the log directory through the UI
 - Allows changing log retention days and max log file size from Settings
@@ -120,6 +123,7 @@ Implemented:
 - Core WPF shell and tab-based page structure
 - Dedicated viewmodels for Dashboard, Scan, Results, Cleanup, and Settings
 - Scan engine with progress and cancellation
+- Custom scan folders managed from Settings and persisted across restarts
 - Cleanup engine with confirmation and result summary
 - Theme switching
 - Scan target enable or disable settings
@@ -129,10 +133,9 @@ Implemented:
 
 Planned next:
 
-- Persistent settings storage
-- Richer navigation shell
-- Larger-item analytics refinements
-- Additional performance and stability refinements
+- Performance and stability validation for large scans
+- Cleanup cancellation hardening
+- Admin-only path validation coverage
 
 ### 9. Build and Run
 
@@ -189,6 +192,7 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 현재 구현은 다음 네 가지 실질적인 목표에 집중하고 있다.
 
 1. 임시 폴더, 브라우저 캐시, Windows Update 캐시, 휴지통 같은 대표 정리 대상 경로를 스캔한다.
+2. Settings에서 사용자 지정 폴더를 추가해 스캔 대상을 명시적으로 확장한다.
 2. 검토하기 쉬운 카테고리로 정리 가능 파일을 분류한다.
 3. 사용자가 삭제할 파일을 직접 선택할 수 있게 한다.
 4. 창 크기를 조절해도 애플리케이션이 안정적이고 읽기 쉽게 유지되도록 한다.
@@ -198,6 +202,7 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 #### 3.1 스캔 엔진
 
 - 기본 정리 대상 경로를 비동기로 스캔
+- Settings에서 추가한 사용자 지정 폴더를 함께 스캔
 - 스캔 중 취소 지원
 - 현재 경로, 처리 파일 수, 전체 크기 보고
 - 접근 불가 파일이나 폴더는 앱 크래시 없이 건너뜀
@@ -221,6 +226,7 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 
 - System, Light, Dark 테마 지원
 - Settings에서 스캔 대상 사용 여부를 켜고 끌 수 있음
+- Settings에서 사용자 지정 스캔 폴더 추가 및 제거 가능
 - Settings에서 Large Files 기준값 변경 가능
 - UI에서 로그 폴더를 열 수 있음
 
@@ -228,6 +234,7 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 
 - 시스템 버튼이 가려지지 않도록 타이틀바 액션과 창 제어를 분리
 - 창 크기 변경 시에도 주요 페이지가 읽기 쉬운 구조 유지
+- Settings에서 관리하고 재시작 후에도 유지되는 사용자 지정 스캔 폴더
 - 가능하면 작은 내부 패널 안에 중요한 내용을 숨기지 않고, 필요할 때는 페이지 단위 스크롤 사용
 
 #### 3.6 대시보드 시각화
@@ -237,10 +244,9 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 - 스캔 후 카테고리별 용량 요약을 차트로 표시
 - 기준 스캔 용량, 현재 남은 용량, 회수 용량을 비교하는 정리 전후 차트 표시
 - Largest Items 패널은 정확한 파일 검토를 위해 텍스트 중심으로 유지
-
-### 4. 기술 스택
-
-- .NET 8
+- 대용량 스캔 대상 성능 및 안정성 검증
+- 정리 취소 루틴 보강
+- 관리자 권한 경로 검증 보강
 - WPF
 - WPF-UI 4.2.0
 - CommunityToolkit.Mvvm

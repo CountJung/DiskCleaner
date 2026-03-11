@@ -6,6 +6,9 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              DataContext="{Binding SettingsViewModel}"
              mc:Ignorable="d">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Background="{DynamicResource AppPageBackgroundBrush}">
@@ -22,7 +25,7 @@
                 <TextBlock FontSize="28" FontWeight="SemiBold" Text="Settings" />
                 <TextBlock Margin="0,8,0,0"
                            Foreground="{DynamicResource AppSecondaryTextBrush}"
-                           Text="Theme mode is already active. Additional scan and logging settings can be expanded here next." />
+                           Text="테마, 스캔 대상, 로그 정책을 조정하고 사용자 지정 정리 폴더를 추가할 수 있습니다." />
             </StackPanel>
 
             <Grid Grid.Row="2">
@@ -84,10 +87,24 @@
                         <TextBlock Margin="0,8,0,0"
                                    Foreground="{DynamicResource AppSecondaryTextBrush}"
                                    TextWrapping="Wrap"
-                                   Text="Enable only the locations you want to include in the next scan. This section uses the full row so long content stays visually balanced." />
+                                   Text="다음 스캔에 포함할 위치만 켜 두십시오. 기본 제공 경로 외에도 사용자 지정 폴더를 추가해 정리 후보를 직접 확장할 수 있습니다." />
                         <TextBlock Margin="0,8,0,0"
                                    FontWeight="SemiBold"
                                    Text="{Binding EnabledScanTargetCount, StringFormat={}{0} targets enabled}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   Text="{Binding CustomScanTargetCount, StringFormat={}{0} custom folders registered}" />
+                        <DockPanel Margin="0,12,0,0">
+                            <ui:Button Width="190"
+                                       Height="36"
+                                       HorizontalAlignment="Left"
+                                       Command="{Binding AddCustomScanTargetCommand}"
+                                       Content="Add Custom Folder" />
+                            <TextBlock Margin="12,8,0,0"
+                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding ScanTargetStatusMessage}" />
+                        </DockPanel>
                         <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding ScanTargetOptions}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -105,13 +122,28 @@
                                             BorderThickness="1"
                                             CornerRadius="10">
                                         <StackPanel>
-                                            <CheckBox Content="{Binding DisplayName}"
-                                                      FontWeight="SemiBold"
-                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                                            <DockPanel LastChildFill="False">
+                                                <CheckBox Content="{Binding DisplayName}"
+                                                          FontWeight="SemiBold"
+                                                          IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                                                <ui:Button Margin="12,0,0,0"
+                                                           Padding="10,4"
+                                                           Appearance="Secondary"
+                                                           Command="{Binding DataContext.RemoveCustomScanTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                           CommandParameter="{Binding}"
+                                                           Content="Remove"
+                                                           Visibility="{Binding IsCustom, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            </DockPanel>
                                             <TextBlock Margin="0,6,0,0"
                                                        Foreground="{DynamicResource AppSecondaryTextBrush}"
                                                        TextWrapping="Wrap"
                                                        Text="{Binding RootPath}" />
+                                            <TextBlock Margin="0,6,0,0"
+                                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                                       Text="{Binding CategoryDisplayName, StringFormat=Category: {0}}" />
+                                            <TextBlock Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                                       Text="{Binding TargetKindDisplayName}" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>

@@ -13,6 +13,7 @@ public static class ScanCategoryExtensions
             ScanCategory.BrowserCache => "Browser Cache",
             ScanCategory.WindowsUpdateCache => "Windows Update Cache",
             ScanCategory.RecycleBin => "Recycle Bin",
+            ScanCategory.CustomFolder => "Custom Folder",
             ScanCategory.LogFiles => "Log Files",
             ScanCategory.LargeFiles => "Large Files",
             _ => "Unknown"

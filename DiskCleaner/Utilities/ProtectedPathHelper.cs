@@ -24,7 +24,15 @@ public static class ProtectedPathHelper
 
     private static string NormalizePath(string path)
     {
-        return Path.GetFullPath(path)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var fullPath = Path.GetFullPath(path);
+        var pathRoot = Path.GetPathRoot(fullPath);
+
+        if (!string.IsNullOrWhiteSpace(pathRoot)
+            && string.Equals(fullPath, pathRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            return fullPath;
+        }
+
+        return fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
     }
 }

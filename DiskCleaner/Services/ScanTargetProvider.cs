@@ -1,6 +1,5 @@
 using DiskCleaner.Models;
 using System.IO;
-using System.Collections.ObjectModel;
 
 namespace DiskCleaner.Services;
 
@@ -23,14 +22,39 @@ public sealed class ScanTargetProvider
         return targets;
     }
 
+    public ScanTarget CreateCustomTarget(string rootPath)
+    {
+        var normalizedPath = NormalizePath(rootPath);
+        var folderName = Path.GetFileName(normalizedPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var displayName = string.IsNullOrWhiteSpace(folderName)
+            ? normalizedPath
+            : $"Custom Folder - {folderName}";
+
+        return new ScanTarget(displayName, normalizedPath, ScanCategory.CustomFolder);
+    }
+
+    public ScanTargetOption CreateOption(ScanTarget target, bool isEnabled, bool isCustom = false)
+    {
+        return new ScanTargetOption
+        {
+            DisplayName = target.DisplayName,
+            RootPath = NormalizePath(target.RootPath),
+            Category = target.Category,
+            Recursive = target.Recursive,
+            IsCustom = isCustom,
+            IsEnabled = isEnabled
+        };
+    }
+
     public IReadOnlyList<ScanTarget> GetConfiguredTargets(IEnumerable<ScanTargetOption> options)
     {
         var enabledTargets = options
             .Where(option => option.IsEnabled && Directory.Exists(option.RootPath))
-            .Select(option => option.ToScanTarget())
+            .GroupBy(option => NormalizePath(option.RootPath), StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First().ToScanTarget())
             .ToList();
 
-        return enabledTargets.Count > 0 ? enabledTargets : GetDefaultTargets();
+        return enabledTargets;
     }
 
     private static void AddDirectoryTarget(ICollection<ScanTarget> targets, string displayName, string rootPath, ScanCategory category)
@@ -76,5 +100,19 @@ public sealed class ScanTargetProvider
         }
 
         return targets;
+    }
+
+    private static string NormalizePath(string rootPath)
+    {
+        var fullPath = Path.GetFullPath(rootPath);
+        var pathRoot = Path.GetPathRoot(fullPath);
+
+        if (!string.IsNullOrWhiteSpace(pathRoot)
+            && string.Equals(fullPath, pathRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            return fullPath;
+        }
+
+        return fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
     }
 }

@@ -19,6 +19,8 @@ public sealed class SettingsViewModel : ObservableObject
                 or nameof(MainWindowViewModel.LogDirectoryPath)
                 or nameof(MainWindowViewModel.LargeFileThresholdMb)
                 or nameof(MainWindowViewModel.EnabledScanTargetCount)
+                or nameof(MainWindowViewModel.CustomScanTargetCount)
+                or nameof(MainWindowViewModel.ScanTargetStatusMessage)
                 or nameof(MainWindowViewModel.LogRetentionDays)
                 or nameof(MainWindowViewModel.LogFileSizeLimitMb))
             {
@@ -56,6 +58,10 @@ public sealed class SettingsViewModel : ObservableObject
 
     public int EnabledScanTargetCount => _shell.EnabledScanTargetCount;
 
+    public int CustomScanTargetCount => _shell.CustomScanTargetCount;
+
+    public string ScanTargetStatusMessage => _shell.ScanTargetStatusMessage;
+
     public int LogRetentionDays
     {
         get => _shell.LogRetentionDays;
@@ -79,4 +85,8 @@ public sealed class SettingsViewModel : ObservableObject
     public ObservableCollection<ScanTargetOption> ScanTargetOptions => _shell.ScanTargetOptions;
 
     public IRelayCommand OpenLogFolderCommand => _shell.OpenLogFolderCommand;
+
+    public IRelayCommand AddCustomScanTargetCommand => _shell.AddCustomScanTargetCommand;
+
+    public IRelayCommand<ScanTargetOption?> RemoveCustomScanTargetCommand => _shell.RemoveCustomScanTargetCommand;
 }

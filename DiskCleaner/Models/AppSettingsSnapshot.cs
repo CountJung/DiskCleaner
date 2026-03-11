@@ -10,5 +10,9 @@ public sealed class AppSettingsSnapshot
 
     public int LogFileSizeLimitMb { get; set; } = 10;
 
+    public bool HasSavedScanTargetSelection { get; set; }
+
     public List<string> EnabledTargetPaths { get; set; } = [];
+
+    public List<string> CustomTargetPaths { get; set; } = [];
 }
