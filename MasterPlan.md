@@ -88,7 +88,7 @@ Use charts to display:
 
 Preferred library:
 
-ScottPlot.WPF
+OxyPlot.Wpf
 
 ---
 

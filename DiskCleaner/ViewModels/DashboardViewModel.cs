@@ -1,5 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiskCleaner.Models;
+using DiskCleaner.Utilities;
+using OxyPlot;
+using OxyPlot.Axes;
+using OxyPlot.Series;
 using System.Collections.ObjectModel;
 
 namespace DiskCleaner.ViewModels;
@@ -7,10 +11,15 @@ namespace DiskCleaner.ViewModels;
 public sealed class DashboardViewModel : ObservableObject
 {
     private readonly MainWindowViewModel _shell;
+    private readonly PlotModel _categoryBreakdownPlotModel;
+    private readonly PlotModel _cleanupComparisonPlotModel;
 
     public DashboardViewModel(MainWindowViewModel shell)
     {
         _shell = shell;
+        _categoryBreakdownPlotModel = CreateCategoryBreakdownPlotModel();
+        _cleanupComparisonPlotModel = CreateCleanupComparisonPlotModel();
+
         _shell.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainWindowViewModel.StatusMessage)
@@ -36,9 +45,14 @@ public sealed class DashboardViewModel : ObservableObject
                 or nameof(MainWindowViewModel.MaxCategorySizeBytes)
                 or nameof(MainWindowViewModel.HasVisualizationData))
             {
+                RefreshPlots();
                 OnPropertyChanged(string.Empty);
             }
         };
+
+        _shell.CategorySummaries.CollectionChanged += (_, _) => RefreshPlots();
+
+        RefreshPlots();
     }
 
     public string StatusMessage => _shell.StatusMessage;
@@ -92,4 +106,172 @@ public sealed class DashboardViewModel : ObservableObject
     public long MaxCategorySizeBytes => _shell.MaxCategorySizeBytes;
 
     public bool HasVisualizationData => _shell.HasVisualizationData;
+
+    public PlotModel CategoryBreakdownPlotModel => _categoryBreakdownPlotModel;
+
+    public PlotModel CleanupComparisonPlotModel => _cleanupComparisonPlotModel;
+
+    private void RefreshPlots()
+    {
+        UpdateCategoryBreakdownPlot();
+        UpdateCleanupComparisonPlot();
+    }
+
+    private PlotModel CreateCategoryBreakdownPlotModel()
+    {
+        var model = new PlotModel
+        {
+            Background = OxyColors.Transparent,
+            PlotAreaBorderColor = OxyColor.FromRgb(208, 208, 208),
+            TextColor = OxyColor.FromRgb(64, 64, 64)
+        };
+
+        model.Axes.Add(new CategoryAxis
+        {
+            Position = AxisPosition.Left,
+            GapWidth = 0.4,
+            TicklineColor = OxyColors.Transparent,
+            TextColor = model.TextColor
+        });
+
+        model.Axes.Add(new LinearAxis
+        {
+            Position = AxisPosition.Bottom,
+            MinimumPadding = 0,
+            AbsoluteMinimum = 0,
+            MajorGridlineStyle = LineStyle.None,
+            MinorGridlineStyle = LineStyle.None,
+            Title = "Bytes",
+            TextColor = model.TextColor,
+            TitleColor = model.TextColor,
+            LabelFormatter = value => ByteSizeFormatter.Format((long)Math.Max(0, value))
+        });
+
+        return model;
+    }
+
+    private PlotModel CreateCleanupComparisonPlotModel()
+    {
+        var model = new PlotModel
+        {
+            Background = OxyColors.Transparent,
+            PlotAreaBorderColor = OxyColor.FromRgb(208, 208, 208),
+            TextColor = OxyColor.FromRgb(64, 64, 64)
+        };
+
+        model.Axes.Add(new CategoryAxis
+        {
+            Position = AxisPosition.Left,
+            TicklineColor = OxyColors.Transparent,
+            TextColor = model.TextColor
+        });
+
+        model.Axes.Add(new LinearAxis
+        {
+            Position = AxisPosition.Bottom,
+            MinimumPadding = 0,
+            AbsoluteMinimum = 0,
+            MajorGridlineStyle = LineStyle.None,
+            MinorGridlineStyle = LineStyle.None,
+            Title = "Bytes",
+            TextColor = model.TextColor,
+            TitleColor = model.TextColor,
+            LabelFormatter = value => ByteSizeFormatter.Format((long)Math.Max(0, value))
+        });
+
+        return model;
+    }
+
+    private void UpdateCategoryBreakdownPlot()
+    {
+        _categoryBreakdownPlotModel.Series.Clear();
+
+        if (_categoryBreakdownPlotModel.Axes[0] is CategoryAxis categoryAxis)
+        {
+            categoryAxis.Labels.Clear();
+        }
+
+        if (!HasVisualizationData)
+        {
+            _categoryBreakdownPlotModel.InvalidatePlot(true);
+            return;
+        }
+
+        var ordered = CategorySummaries
+            .OrderByDescending(item => item.TotalSizeBytes)
+            .ToArray();
+
+        var series = new BarSeries
+        {
+            StrokeColor = OxyColor.FromRgb(48, 48, 48),
+            StrokeThickness = 1,
+            LabelPlacement = LabelPlacement.Outside,
+            LabelFormatString = "{0}"
+        };
+
+        OxyColor[] palette =
+        [
+            OxyColor.FromRgb(15, 157, 136),
+            OxyColor.FromRgb(244, 162, 97),
+            OxyColor.FromRgb(69, 123, 157),
+            OxyColor.FromRgb(233, 196, 106),
+            OxyColor.FromRgb(231, 111, 81)
+        ];
+
+        for (var index = 0; index < ordered.Length; index++)
+        {
+            var item = ordered[index];
+            series.Items.Add(new BarItem
+            {
+                Value = item.TotalSizeBytes,
+                Color = palette[index % palette.Length]
+            });
+
+            if (_categoryBreakdownPlotModel.Axes[0] is CategoryAxis axis)
+            {
+                axis.Labels.Add(item.CategoryDisplayName);
+            }
+        }
+
+        _categoryBreakdownPlotModel.Series.Add(series);
+        _categoryBreakdownPlotModel.InvalidatePlot(true);
+    }
+
+    private void UpdateCleanupComparisonPlot()
+    {
+        _cleanupComparisonPlotModel.Series.Clear();
+
+        if (_cleanupComparisonPlotModel.Axes[0] is CategoryAxis categoryAxis)
+        {
+            categoryAxis.Labels.Clear();
+        }
+
+        if (!HasCleanupComparisonData)
+        {
+            _cleanupComparisonPlotModel.InvalidatePlot(true);
+            return;
+        }
+
+        var series = new BarSeries
+        {
+            StrokeColor = OxyColor.FromRgb(48, 48, 48),
+            StrokeThickness = 1,
+            LabelPlacement = LabelPlacement.Outside,
+            LabelFormatString = "{0}"
+        };
+
+        series.Items.Add(new BarItem { Value = BaselineScanBytes, Color = OxyColor.FromRgb(15, 157, 136) });
+        series.Items.Add(new BarItem { Value = RemainingScanSizeBytes, Color = OxyColor.FromRgb(244, 162, 97) });
+        series.Items.Add(new BarItem { Value = ReclaimedSinceScanBytes, Color = OxyColor.FromRgb(69, 123, 157) });
+
+        if (_cleanupComparisonPlotModel.Axes[0] is CategoryAxis axis)
+        {
+            axis.Labels.Add("Baseline");
+            axis.Labels.Add("Remaining");
+            axis.Labels.Add("Reclaimed");
+        }
+
+        _cleanupComparisonPlotModel.Series.Add(series);
+        _cleanupComparisonPlotModel.InvalidatePlot(true);
+    }
 }

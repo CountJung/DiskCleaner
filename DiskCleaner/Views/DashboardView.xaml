@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+             xmlns:oxy="http://oxyplot.org/wpf"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              DataContext="{Binding DashboardViewModel}"
              mc:Ignorable="d">
@@ -16,9 +16,13 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="20" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="20" />
-                                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="20" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="20" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="20" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <StackPanel>
@@ -28,16 +32,8 @@
                            Text="A high-level summary of the last scan and cleanup run." />
             </StackPanel>
 
-            <Grid Grid.Row="2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2.2*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="2.2*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="1.8*" />
-                </Grid.ColumnDefinitions>
-
-                <ui:Card Grid.Column="0" Padding="18">
+            <UniformGrid Grid.Row="2" Columns="3">
+                <ui:Card Padding="18" Margin="0,0,12,0" MinHeight="180">
                     <StackPanel>
                         <TextBlock Foreground="{DynamicResource AppSecondaryTextBrush}" Text="Status" />
                         <TextBlock Margin="0,8,0,0"
@@ -55,7 +51,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Grid.Column="2" Padding="18">
+                <ui:Card Padding="18" Margin="0,0,12,0" MinHeight="180">
                     <UniformGrid Columns="2">
                         <StackPanel Margin="0,0,0,12">
                             <TextBlock Foreground="{DynamicResource AppSecondaryTextBrush}" Text="Files" />
@@ -88,7 +84,7 @@
                     </UniformGrid>
                 </ui:Card>
 
-                <ui:Card Grid.Column="4" Padding="18">
+                <ui:Card Padding="18" MinHeight="180">
                     <StackPanel>
                         <TextBlock FontSize="18" FontWeight="SemiBold" Text="Cleanup Selection" />
                         <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource AppSecondaryTextBrush}" Text="Selected Files" />
@@ -116,205 +112,211 @@
                                    Text="{Binding LargestItemPath}" />
                     </StackPanel>
                 </ui:Card>
-            </Grid>
+            </UniformGrid>
 
-            <Grid Grid.Row="4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.45*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="1.05*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="1.05*" />
-                </Grid.ColumnDefinitions>
+            <ui:Card Grid.Row="4" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                <ui:Card Grid.Column="0" Padding="18">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="12" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <StackPanel>
-                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Category Breakdown" />
-                            <TextBlock Margin="0,6,0,0"
-                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                       Text="Category sizes from the latest scan rendered as a chart." />
-                        </StackPanel>
-
-                        <TextBlock Grid.Row="2"
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Category Breakdown" />
+                        <TextBlock Margin="0,6,0,0"
                                    Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                   Text="No scan data yet. Start a scan to populate this section.">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                                   Text="Category sizes from the latest scan rendered as a chart." />
+                    </StackPanel>
 
-                        <ScottPlot:WpfPlot x:Name="CategoryChart"
-                                           Grid.Row="2"
-                                           Height="290"
-                                           Margin="0,4,0,0">
-                            <ScottPlot:WpfPlot.Style>
-                                <Style TargetType="{x:Type ScottPlot:WpfPlot}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ScottPlot:WpfPlot.Style>
-                        </ScottPlot:WpfPlot>
-                    </Grid>
-                </ui:Card>
+                    <TextBlock Grid.Row="2"
+                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                               Text="No scan data yet. Start a scan to populate this section.">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
 
-                <ui:Card Grid.Column="2" Padding="18">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="12" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                    <oxy:PlotView Grid.Row="2"
+                                  Height="320"
+                                  Margin="0,4,0,0"
+                                  Model="{Binding CategoryBreakdownPlotModel}">
+                        <oxy:PlotView.Style>
+                            <Style TargetType="oxy:PlotView">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </oxy:PlotView.Style>
+                    </oxy:PlotView>
+                </Grid>
+            </ui:Card>
 
-                        <StackPanel>
-                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Largest Items" />
-                            <TextBlock Margin="0,6,0,0"
-                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                       Text="Top removable file candidates by size from the latest scan." />
-                        </StackPanel>
+            <ui:Card Grid.Row="6" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="2"
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Before / After Cleanup" />
+                        <TextBlock Margin="0,6,0,0"
                                    Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                   Text="No largest item data yet. Run a scan first.">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                                   Text="Compare baseline scan size, remaining size, and reclaimed size after cleanup." />
+                    </StackPanel>
 
-                        <ItemsControl Grid.Row="2" ItemsSource="{Binding LargestItems}">
-                            <ItemsControl.Style>
-                                <Style TargetType="ItemsControl">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ItemsControl.Style>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Margin="0,0,0,10"
-                                            Padding="12"
-                                            Background="{DynamicResource AppSurfaceAltBrush}"
-                                            BorderBrush="{DynamicResource AppBorderBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="10">
-                                        <StackPanel>
-                                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
-                                            <TextBlock Margin="0,6,0,0"
-                                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                                       Text="{Binding DisplaySize}" />
-                                            <TextBlock Margin="0,6,0,0"
-                                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                                       TextWrapping="Wrap"
-                                                       Text="{Binding FullPath}" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                    <TextBlock Grid.Row="2"
+                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                               Text="No scan baseline yet. Run a scan to compare cleanup impact.">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasCleanupComparisonData}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <Grid Grid.Row="2">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasCleanupComparisonData}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2.2*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <oxy:PlotView Height="300"
+                                      Margin="0,4,0,0"
+                                      Model="{Binding CleanupComparisonPlotModel}" />
+
+                        <Border Grid.Column="2"
+                                Margin="0,4,0,0"
+                                Padding="12"
+                                Background="{DynamicResource AppSurfaceAltBrush}"
+                                BorderBrush="{DynamicResource AppBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                            <StackPanel>
+                                <TextBlock Foreground="{DynamicResource AppSecondaryTextBrush}" Text="Cleanup Efficiency" />
+                                <TextBlock Margin="0,6,0,0"
+                                           FontSize="22"
+                                           FontWeight="SemiBold"
+                                           Text="{Binding CleanupEfficiencyPercentDisplay}" />
+                                <TextBlock Margin="0,6,0,0"
+                                           Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                           Text="{Binding BaselineScanSizeDisplay, StringFormat=Baseline: {0}}" />
+                                <TextBlock Margin="0,4,0,0"
+                                           Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                           Text="{Binding RemainingScanSizeDisplay, StringFormat=Remaining: {0}}" />
+                                <TextBlock Margin="0,4,0,0"
+                                           Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                           Text="{Binding ReclaimedSinceScanSizeDisplay, StringFormat=Reclaimed: {0}}" />
+                                <TextBlock Margin="0,6,0,0"
+                                           Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                           Text="Percentage of the original scan size already reclaimed by manual cleanup." />
+                            </StackPanel>
+                        </Border>
                     </Grid>
-                </ui:Card>
+                </Grid>
+            </ui:Card>
 
-                <ui:Card Grid.Column="4" Padding="18">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="12" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+            <ui:Card Grid.Row="8" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="12" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                        <StackPanel>
-                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Before / After Cleanup" />
-                            <TextBlock Margin="0,6,0,0"
-                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                       Text="Compare baseline scan size, remaining size, and reclaimed size after cleanup." />
-                        </StackPanel>
-
-                        <TextBlock Grid.Row="2"
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Largest Items" />
+                        <TextBlock Margin="0,6,0,0"
                                    Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                   Text="No scan baseline yet. Run a scan to compare cleanup impact.">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasCleanupComparisonData}" Value="False">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                                   Text="Top removable file candidates by size from the latest scan." />
+                    </StackPanel>
 
-                        <StackPanel Grid.Row="2">
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasCleanupComparisonData}" Value="False">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
+                    <TextBlock Grid.Row="2"
+                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                               Text="No largest item data yet. Run a scan first.">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
 
-                            <ScottPlot:WpfPlot x:Name="CleanupChart"
-                                               Height="250"
-                                               Margin="0,4,0,0" />
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding LargestItems}">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,10"
+                                        Padding="12"
+                                        Background="{DynamicResource AppSurfaceAltBrush}"
+                                        BorderBrush="{DynamicResource AppBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="220" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
 
-                            <Border Margin="0,18,0,0"
-                                    Padding="12"
-                                    Background="{DynamicResource AppSurfaceAltBrush}"
-                                    BorderBrush="{DynamicResource AppBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="10">
-                                <StackPanel>
-                                    <TextBlock Foreground="{DynamicResource AppSecondaryTextBrush}" Text="Cleanup Efficiency" />
-                                    <TextBlock Margin="0,6,0,0"
-                                               FontSize="22"
-                                               FontWeight="SemiBold"
-                                               Text="{Binding CleanupEfficiencyPercentDisplay}" />
-                                    <TextBlock Margin="0,6,0,0"
-                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                               Text="{Binding BaselineScanSizeDisplay, StringFormat=Baseline: {0}}" />
-                                    <TextBlock Margin="0,4,0,0"
-                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                               Text="{Binding RemainingScanSizeDisplay, StringFormat=Remaining: {0}}" />
-                                    <TextBlock Margin="0,4,0,0"
-                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                               Text="{Binding ReclaimedSinceScanSizeDisplay, StringFormat=Reclaimed: {0}}" />
-                                    <TextBlock Margin="0,6,0,0"
-                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                               Text="Percentage of the original scan size already reclaimed by manual cleanup." />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-                </ui:Card>
-            </Grid>
+                                        <TextBlock FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="12,0,0,0"
+                                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                                   Text="{Binding DisplaySize}" />
+                                        <TextBlock Grid.Column="2"
+                                                   Margin="12,0,0,0"
+                                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                                   TextWrapping="Wrap"
+                                                   Text="{Binding FullPath}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </ui:Card>
         </Grid>
     </ScrollViewer>
 </UserControl>

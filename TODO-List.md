@@ -22,7 +22,7 @@
 | Phase 2 | 결과 데이터 모델 정리 | 스캔 결과 모델, 카테고리 모델, 요약 모델 | Completed |
 | Phase 3 | WPF UI 결과 표시 | 기본 뷰, ViewModel, 목록/카드 표시 | Completed |
 | Phase 4 | 삭제 엔진 구현 | 선택 삭제, 잠금 파일 건너뛰기, 삭제 로그 | Completed |
-| Phase 5 | 차트 및 시각화 추가 | ScottPlot 대시보드, 결과 시각화 | Completed |
+| Phase 5 | 차트 및 시각화 추가 | OxyPlot 대시보드, 결과 시각화 | Completed |
 | Phase 6 | 성능 및 안정성 보강 | 최적화, 예외 보강, 검증 | Pending |
 
 ---
@@ -46,7 +46,7 @@
 - WPF UI
 - CommunityToolkit.Mvvm
 - Serilog
-- ScottPlot.WPF
+- OxyPlot.Wpf
 
 ### 3.3 완료 기준 공통 템플릿
 
@@ -80,7 +80,7 @@ MasterPlan에 정의된 기술 스택과 폴더 구조를 갖춘 초기 프로�
   - [x] CommunityToolkit.Mvvm
   - [x] Serilog
   - [x] WPF UI 호환 패키지 검증 및 추가
-  - [x] ScottPlot.WPF 호환 버전 검증 및 추가
+  - [x] OxyPlot.Wpf 호환 버전 검증 및 추가
 - [x] app manifest에 requireAdministrator 설정
 - [x] 기본 테마 전환 구조 초안 준비
   - [x] Light 모드
@@ -258,7 +258,7 @@ UI와 삭제 엔진이 공통으로 사용할 결과 구조를 안정적으로 �
 
 작업 목록:
 
-- [x] ScottPlot.WPF 패키지 연동 확인
+- [x] OxyPlot.Wpf 패키지 연동 확인
 - [x] 카테고리별 용량 차트 구현
 - [x] 정리 전/후 비교 차트 구현
 - [x] Largest folders 또는 largest items 시각화 구현
@@ -324,8 +324,9 @@ UI와 삭제 엔진이 공통으로 사용할 결과 구조를 안정적으로 �
 참고 메모:
 
 - LiveChartsCore.SkiaSharpView.WPF 2.0.0-rc6.1는 현재 net8 WPF 프로젝트에서 .NET Framework 자산으로 폴백되며 XAML 컴파일 오류가 발생해 제외했다.
-- ScottPlot.WPF 5.1.57는 net8 WPF 타깃이 명확해 대시보드 차트 라이브러리로 채택했다.
-- 현재 ScottPlot 적용 빌드는 성공하지만 전이 의존성 SkiaSharp.Views.WPF에서 NU1701 경고가 남아 있어 릴리스 전 최종 검증 항목으로 유지한다.
+- ScottPlot.WPF는 동작 가능했지만 code-behind 중심 렌더링과 전이 의존성 경고가 남아 채택하지 않았다.
+- OxyPlot.Wpf 2.2.0는 PlotModel 바인딩 구조로 대시보드 차트를 구성할 수 있어 채택했다.
+- 저장소 루트에 copilot-instructions.md를 추가해 View, ViewModel, Binding 선호와 code-behind 최소화 원칙을 명시했다.
 
 ---
 

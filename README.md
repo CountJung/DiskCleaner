@@ -14,7 +14,7 @@ The project follows a safety-first approach:
 - Protected system paths excluded from scan and cleanup
 - Asynchronous operations to keep the UI responsive
 - Logging through Serilog for traceability
-- ScottPlot-based dashboard charts for scan and cleanup visualization
+- OxyPlot-based dashboard charts for scan and cleanup visualization
 
 ### 2. Current Goals
 
@@ -66,7 +66,8 @@ The current implementation focuses on four practical goals:
 
 #### 3.6 Dashboard Visualization
 
-- Uses ScottPlot.WPF for dashboard chart rendering
+- Uses OxyPlot.Wpf for dashboard chart rendering
+- Exposes chart models from the ViewModel and binds them in XAML
 - Renders category size summaries as a chart after each scan
 - Renders a before/after cleanup comparison chart using baseline, remaining, and reclaimed size
 - Keeps the largest-item panel as a text-first inspection surface
@@ -77,7 +78,7 @@ The current implementation focuses on four practical goals:
 - WPF
 - WPF-UI 4.2.0
 - CommunityToolkit.Mvvm
-- ScottPlot.WPF
+- OxyPlot.Wpf
 - Serilog
 
 ### 5. Project Structure
@@ -124,7 +125,7 @@ Implemented:
 - Scan target enable or disable settings
 - Large file threshold setting
 - Responsive spacing and top-aligned page layout improvements
-- ScottPlot-based category and cleanup comparison charts on the dashboard
+- OxyPlot-based category and cleanup comparison charts on the dashboard
 
 Planned next:
 
@@ -161,8 +162,8 @@ log
 ### 11. Notes
 
 - The application requests administrator privileges through the manifest.
-- ScottPlot.WPF is used for dashboard charts because it has clear net8 WPF compatibility in this project.
-- The current build still reports a NU1701 warning from the ScottPlot transitive SkiaSharp.Views.WPF dependency, so this chart stack should be revalidated during final release hardening.
+- OxyPlot.Wpf is used for dashboard charts because it supports a PlotModel binding structure that fits this MVVM-oriented project.
+- The repository now includes copilot-instructions.md to make the View, ViewModel, and Binding preference explicit for future changes.
 - The current shell is tab-based and may later move to a richer navigation model.
 
 ---
@@ -181,7 +182,7 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 - 시스템 보호 경로는 스캔과 삭제에서 제외
 - UI 응답성을 유지하기 위한 비동기 처리
 - 추적 가능한 로그를 위한 Serilog 사용
-- 스캔 및 정리 시각화를 위한 ScottPlot 기반 대시보드 차트 사용
+- 스캔 및 정리 시각화를 위한 OxyPlot 기반 대시보드 차트 사용
 
 ### 2. 현재 목표
 
@@ -231,7 +232,8 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 
 #### 3.6 대시보드 시각화
 
-- 대시보드 차트 렌더링에 ScottPlot.WPF 사용
+- 대시보드 차트 렌더링에 OxyPlot.Wpf 사용
+- ViewModel에서 차트 모델을 노출하고 XAML 바인딩으로 연결
 - 스캔 후 카테고리별 용량 요약을 차트로 표시
 - 기준 스캔 용량, 현재 남은 용량, 회수 용량을 비교하는 정리 전후 차트 표시
 - Largest Items 패널은 정확한 파일 검토를 위해 텍스트 중심으로 유지
@@ -242,7 +244,7 @@ DiskCleaner는 .NET 8과 WPF로 제작한 Windows 데스크톱 애플리케이�
 - WPF
 - WPF-UI 4.2.0
 - CommunityToolkit.Mvvm
-- ScottPlot.WPF
+- OxyPlot.Wpf
 - Serilog
 
 ### 5. 프로젝트 구조
@@ -289,7 +291,7 @@ DiskCleaner는 공격적인 정리 동작을 의도적으로 피한다.
 - 스캔 대상 활성화/비활성화 설정
 - Large File 기준값 설정
 - 반응형 간격 및 상단 정렬 기반 레이아웃 개선
-- ScottPlot 기반 카테고리/정리 비교 차트
+- OxyPlot 기반 카테고리/정리 비교 차트
 
 다음 예정:
 
@@ -326,6 +328,6 @@ log
 ### 11. 참고 사항
 
 - 애플리케이션은 manifest를 통해 관리자 권한을 요청한다.
-- 이 프로젝트에서는 net8 WPF 호환성이 명확한 ScottPlot.WPF를 대시보드 차트에 사용한다.
-- 현재 빌드에는 ScottPlot의 전이 의존성인 SkiaSharp.Views.WPF에서 NU1701 경고가 남아 있으므로 최종 릴리스 전 재검증이 필요하다.
+- 이 프로젝트에서는 MVVM 바인딩 구조에 맞는 OxyPlot.Wpf를 대시보드 차트에 사용한다.
+- 저장소에는 View, ViewModel, Binding 선호를 명시한 copilot-instructions.md가 포함되어 있다.
 - 현재 셸은 탭 기반이며, 추후 더 풍부한 네비게이션 모델로 전환될 수 있다.

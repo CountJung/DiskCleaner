@@ -8,13 +8,12 @@
                  mc:Ignorable="d"
                  Title="DiskCleaner"
                  ExtendsContentIntoTitleBar="True"
-                     Background="{DynamicResource AppPageBackgroundBrush}"
+                 Background="{DynamicResource AppPageBackgroundBrush}"
                  Height="760"
                  Width="1220"
                  MinHeight="720"
                  MinWidth="860" WindowStyle="None">
-            <Grid Margin="24"
-                Background="{DynamicResource AppPageBackgroundBrush}">
+    <Grid Background="{DynamicResource AppPageBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="16" />
@@ -24,6 +23,7 @@
         </Grid.RowDefinitions>
 
         <ui:TitleBar Title="DiskCleaner"
+                     Margin="16,12,16,0"
                      ShowMinimize="True"
                      ShowMaximize="True"
                      ShowClose="True"
@@ -39,7 +39,7 @@
             </ui:TitleBar.Header>
         </ui:TitleBar>
 
-        <ui:Card Grid.Row="2" Padding="16">
+        <ui:Card Grid.Row="2" Margin="16,0,16,0" Padding="16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -86,6 +86,7 @@
         </ui:Card>
 
         <TabControl Grid.Row="4"
+                Margin="16,0,16,16"
                     Background="Transparent"
                     BorderThickness="0"
                     HorizontalContentAlignment="Stretch"
