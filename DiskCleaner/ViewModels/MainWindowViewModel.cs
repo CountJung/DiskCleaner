@@ -31,6 +31,8 @@ public sealed class MainWindowViewModel : ObservableObject
     private ThemeModeOption? _selectedThemeMode;
     private CleanupSummary? _lastCleanupSummary;
     private bool _isPopulatingScanResults;
+    private bool _isUpdatingSelectionState;
+    private long _baselineScanBytes;
     private static readonly EmptyDirectoryCleanupMode DefaultEmptyDirectoryCleanupMode = EmptyDirectoryCleanupMode.None;
 
     public MainWindowViewModel(
@@ -210,6 +212,30 @@ public sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref _totalScannedBytes, value))
             {
                 OnPropertyChanged(nameof(TotalScannedSizeDisplay));
+                OnPropertyChanged(nameof(RemainingScanSizeBytes));
+                OnPropertyChanged(nameof(RemainingScanSizeDisplay));
+                OnPropertyChanged(nameof(ReclaimedSinceScanBytes));
+                OnPropertyChanged(nameof(ReclaimedSinceScanSizeDisplay));
+                OnPropertyChanged(nameof(CleanupEfficiencyRatio));
+                OnPropertyChanged(nameof(CleanupEfficiencyPercentDisplay));
+            }
+        }
+    }
+
+    public long BaselineScanBytes
+    {
+        get => _baselineScanBytes;
+        private set
+        {
+            if (SetProperty(ref _baselineScanBytes, value))
+            {
+                OnPropertyChanged(nameof(BaselineScanSizeDisplay));
+                OnPropertyChanged(nameof(CleanupComparisonMaximumBytes));
+                OnPropertyChanged(nameof(ReclaimedSinceScanBytes));
+                OnPropertyChanged(nameof(ReclaimedSinceScanSizeDisplay));
+                OnPropertyChanged(nameof(CleanupEfficiencyRatio));
+                OnPropertyChanged(nameof(CleanupEfficiencyPercentDisplay));
+                OnPropertyChanged(nameof(HasCleanupComparisonData));
             }
         }
     }
@@ -217,6 +243,26 @@ public sealed class MainWindowViewModel : ObservableObject
     public string ProcessedFileCountDisplay => ProcessedFileCount.ToString("N0");
 
     public string TotalScannedSizeDisplay => ByteSizeFormatter.Format(TotalScannedBytes);
+
+    public long RemainingScanSizeBytes => TotalScannedBytes;
+
+    public string RemainingScanSizeDisplay => ByteSizeFormatter.Format(RemainingScanSizeBytes);
+
+    public string BaselineScanSizeDisplay => ByteSizeFormatter.Format(BaselineScanBytes);
+
+    public long ReclaimedSinceScanBytes => Math.Max(0, BaselineScanBytes - RemainingScanSizeBytes);
+
+    public string ReclaimedSinceScanSizeDisplay => ByteSizeFormatter.Format(ReclaimedSinceScanBytes);
+
+    public double CleanupEfficiencyRatio => BaselineScanBytes == 0
+        ? 0
+        : (double)ReclaimedSinceScanBytes / BaselineScanBytes;
+
+    public string CleanupEfficiencyPercentDisplay => $"{CleanupEfficiencyRatio:P0}";
+
+    public long CleanupComparisonMaximumBytes => Math.Max(1, BaselineScanBytes);
+
+    public bool HasCleanupComparisonData => BaselineScanBytes > 0;
 
     public int CategoryCount => CategorySummaries.Count;
 
@@ -353,6 +399,7 @@ public sealed class MainWindowViewModel : ObservableObject
         CurrentPath = "Preparing scan targets...";
         ProcessedFileCount = 0;
         TotalScannedBytes = 0;
+        BaselineScanBytes = 0;
         LastCleanupSummary = null;
 
         ScanItems.Clear();
@@ -401,6 +448,7 @@ public sealed class MainWindowViewModel : ObservableObject
                 RefreshSelectionState();
             }
 
+            BaselineScanBytes = result.TotalSizeBytes;
             foreach (var summary in result.CategorySummaries)
             {
                 CategorySummaries.Add(summary);
@@ -436,9 +484,11 @@ public sealed class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            var friendlyMessage = OperationMessageFormatter.FormatScanFailure(ex);
             StatusMessage = "Scan failed.";
-            CurrentPath = ex.Message;
+            CurrentPath = friendlyMessage;
             Log.Error(ex, "UI scan failed");
+            MessageBox.Show(friendlyMessage, "Scan failed", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -506,10 +556,11 @@ public sealed class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            var friendlyMessage = OperationMessageFormatter.FormatCleanupFailure(ex);
             StatusMessage = "Cleanup failed.";
-            CurrentPath = ex.Message;
+            CurrentPath = friendlyMessage;
             Log.Error(ex, "UI cleanup failed");
-            MessageBox.Show(ex.Message, "Cleanup failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(friendlyMessage, "Cleanup failed", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -579,10 +630,37 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private void OnScanItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ScanItem.IsSelected))
+        if (e.PropertyName == nameof(ScanItem.IsSelected) && !_isUpdatingSelectionState)
         {
             RefreshSelectionState();
         }
+    }
+
+    public void SetSelectionForItems(IReadOnlyList<ScanItem> items, bool isSelected)
+    {
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        _isUpdatingSelectionState = true;
+
+        try
+        {
+            foreach (var item in items)
+            {
+                if (item.IsSelected != isSelected)
+                {
+                    item.IsSelected = isSelected;
+                }
+            }
+        }
+        finally
+        {
+            _isUpdatingSelectionState = false;
+        }
+
+        RefreshSelectionState();
     }
 
     private void RefreshSelectionState()

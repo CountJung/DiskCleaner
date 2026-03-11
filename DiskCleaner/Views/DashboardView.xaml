@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              DataContext="{Binding DashboardViewModel}"
              mc:Ignorable="d">
@@ -119,9 +120,11 @@
 
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.8*" />
+                    <ColumnDefinition Width="1.45*" />
                     <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="1.05*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1.05*" />
                 </Grid.ColumnDefinitions>
 
                 <ui:Card Grid.Column="0" Padding="18">
@@ -136,7 +139,7 @@
                             <TextBlock FontSize="18" FontWeight="SemiBold" Text="Category Breakdown" />
                             <TextBlock Margin="0,6,0,0"
                                        Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                       Text="A lightweight visual summary while chart integration is still pending." />
+                                       Text="Category sizes from the latest scan rendered as a chart." />
                         </StackPanel>
 
                         <TextBlock Grid.Row="2"
@@ -154,42 +157,20 @@
                             </TextBlock.Style>
                         </TextBlock>
 
-                        <ItemsControl Grid.Row="2" ItemsSource="{Binding CategorySummaries}">
-                            <ItemsControl.Style>
-                                <Style TargetType="ItemsControl">
+                        <ScottPlot:WpfPlot x:Name="CategoryChart"
+                                           Grid.Row="2"
+                                           Height="290"
+                                           Margin="0,4,0,0">
+                            <ScottPlot:WpfPlot.Style>
+                                <Style TargetType="{x:Type ScottPlot:WpfPlot}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding HasVisualizationData}" Value="False">
                                             <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </ItemsControl.Style>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,0,0,12">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock FontWeight="SemiBold" Text="{Binding CategoryDisplayName}" />
-                                        <TextBlock Grid.Column="1"
-                                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
-                                                   Text="{Binding DisplaySize}" />
-                                        <ProgressBar Grid.Row="1"
-                                                     Grid.ColumnSpan="2"
-                                                     Height="10"
-                                                     Margin="0,8,0,0"
-                                                     Maximum="{Binding DataContext.MaxCategorySizeBytes, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                     Value="{Binding TotalSizeBytes}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </ScottPlot:WpfPlot.Style>
+                        </ScottPlot:WpfPlot>
                     </Grid>
                 </ui:Card>
 
@@ -255,6 +236,82 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </Grid>
+                </ui:Card>
+
+                <ui:Card Grid.Column="4" Padding="18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel>
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Before / After Cleanup" />
+                            <TextBlock Margin="0,6,0,0"
+                                       Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                       Text="Compare baseline scan size, remaining size, and reclaimed size after cleanup." />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                   Text="No scan baseline yet. Run a scan to compare cleanup impact.">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasCleanupComparisonData}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <StackPanel Grid.Row="2">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasCleanupComparisonData}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <ScottPlot:WpfPlot x:Name="CleanupChart"
+                                               Height="250"
+                                               Margin="0,4,0,0" />
+
+                            <Border Margin="0,18,0,0"
+                                    Padding="12"
+                                    Background="{DynamicResource AppSurfaceAltBrush}"
+                                    BorderBrush="{DynamicResource AppBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10">
+                                <StackPanel>
+                                    <TextBlock Foreground="{DynamicResource AppSecondaryTextBrush}" Text="Cleanup Efficiency" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               FontSize="22"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding CleanupEfficiencyPercentDisplay}" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                               Text="{Binding BaselineScanSizeDisplay, StringFormat=Baseline: {0}}" />
+                                    <TextBlock Margin="0,4,0,0"
+                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                               Text="{Binding RemainingScanSizeDisplay, StringFormat=Remaining: {0}}" />
+                                    <TextBlock Margin="0,4,0,0"
+                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                               Text="{Binding ReclaimedSinceScanSizeDisplay, StringFormat=Reclaimed: {0}}" />
+                                    <TextBlock Margin="0,6,0,0"
+                                               Foreground="{DynamicResource AppSecondaryTextBrush}"
+                                               Text="Percentage of the original scan size already reclaimed by manual cleanup." />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </Grid>
                 </ui:Card>
             </Grid>

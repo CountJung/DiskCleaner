@@ -25,6 +25,14 @@ public sealed class DashboardViewModel : ObservableObject
                 or nameof(MainWindowViewModel.LargestItemName)
                 or nameof(MainWindowViewModel.LargestItemSizeDisplay)
                 or nameof(MainWindowViewModel.LargestItemPath)
+                or nameof(MainWindowViewModel.BaselineScanSizeDisplay)
+                or nameof(MainWindowViewModel.RemainingScanSizeDisplay)
+                or nameof(MainWindowViewModel.ReclaimedSinceScanSizeDisplay)
+                or nameof(MainWindowViewModel.ReclaimedSinceScanBytes)
+                or nameof(MainWindowViewModel.CleanupEfficiencyRatio)
+                or nameof(MainWindowViewModel.CleanupEfficiencyPercentDisplay)
+                or nameof(MainWindowViewModel.CleanupComparisonMaximumBytes)
+                or nameof(MainWindowViewModel.HasCleanupComparisonData)
                 or nameof(MainWindowViewModel.MaxCategorySizeBytes)
                 or nameof(MainWindowViewModel.HasVisualizationData))
             {
@@ -56,6 +64,26 @@ public sealed class DashboardViewModel : ObservableObject
     public string LargestItemSizeDisplay => _shell.LargestItemSizeDisplay;
 
     public string LargestItemPath => _shell.LargestItemPath;
+
+    public string BaselineScanSizeDisplay => _shell.BaselineScanSizeDisplay;
+
+    public long BaselineScanBytes => _shell.BaselineScanBytes;
+
+    public string RemainingScanSizeDisplay => _shell.RemainingScanSizeDisplay;
+
+    public long RemainingScanSizeBytes => _shell.RemainingScanSizeBytes;
+
+    public string ReclaimedSinceScanSizeDisplay => _shell.ReclaimedSinceScanSizeDisplay;
+
+    public long ReclaimedSinceScanBytes => _shell.ReclaimedSinceScanBytes;
+
+    public double CleanupEfficiencyRatio => _shell.CleanupEfficiencyRatio;
+
+    public string CleanupEfficiencyPercentDisplay => _shell.CleanupEfficiencyPercentDisplay;
+
+    public long CleanupComparisonMaximumBytes => _shell.CleanupComparisonMaximumBytes;
+
+    public bool HasCleanupComparisonData => _shell.HasCleanupComparisonData;
 
     public ObservableCollection<CategorySummary> CategorySummaries => _shell.CategorySummaries;
 

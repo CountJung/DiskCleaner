@@ -15,6 +15,7 @@ public sealed partial class ResultsViewModel : ObservableObject
     private readonly ICollectionView _scanItemsView;
     private readonly DispatcherTimer _refreshTimer;
     private bool _isSynchronizingSelectAll;
+    private bool _isBulkSelectingVisibleItems;
     private bool? _areAllVisibleItemsSelected = false;
 
     public ResultsViewModel(MainWindowViewModel shell)
@@ -57,12 +58,19 @@ public sealed partial class ResultsViewModel : ObservableObject
         {
             if (SetProperty(ref _areAllVisibleItemsSelected, value) && !_isSynchronizingSelectAll && value is not null)
             {
-                foreach (var item in _scanItemsView.Cast<ScanItem>())
+                var visibleItems = _scanItemsView.Cast<ScanItem>().ToList();
+                _isBulkSelectingVisibleItems = true;
+
+                try
                 {
-                    item.IsSelected = value.Value;
+                    _shell.SetSelectionForItems(visibleItems, value.Value);
+                }
+                finally
+                {
+                    _isBulkSelectingVisibleItems = false;
                 }
 
-                ScheduleRefresh();
+                UpdateSelectAllState();
             }
         }
     }
@@ -74,7 +82,7 @@ public sealed partial class ResultsViewModel : ObservableObject
 
     public string ResultCountDisplay => VisibleItemCount.ToString("N0");
 
-    public string TotalSizeDisplay => ByteSizeFormatter.Format(VisibleItemCount);
+    public string TotalSizeDisplay => ByteSizeFormatter.Format(VisibleSizeBytes);
 
     public int VisibleItemCount => _scanItemsView.Cast<ScanItem>().Count();
 
@@ -157,7 +165,7 @@ public sealed partial class ResultsViewModel : ObservableObject
 
     private void OnScanItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ScanItem.IsSelected))
+        if (e.PropertyName == nameof(ScanItem.IsSelected) && !_isBulkSelectingVisibleItems)
         {
             UpdateSelectAllState();
         }
