@@ -22,7 +22,10 @@ public sealed class SettingsViewModel : ObservableObject
                 or nameof(MainWindowViewModel.CustomScanTargetCount)
                 or nameof(MainWindowViewModel.ScanTargetStatusMessage)
                 or nameof(MainWindowViewModel.LogRetentionDays)
-                or nameof(MainWindowViewModel.LogFileSizeLimitMb))
+                or nameof(MainWindowViewModel.LogFileSizeLimitMb)
+                or nameof(MainWindowViewModel.MaxScanFileCount)
+                or nameof(MainWindowViewModel.MaxScanFileCountDisplay)
+                or nameof(MainWindowViewModel.MaxMemoryMb))
             {
                 OnPropertyChanged(string.Empty);
             }
@@ -83,6 +86,29 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     public ObservableCollection<ScanTargetOption> ScanTargetOptions => _shell.ScanTargetOptions;
+
+    public int MaxScanFileCount
+    {
+        get => _shell.MaxScanFileCount;
+        set
+        {
+            _shell.MaxScanFileCount = value;
+            OnPropertyChanged(nameof(MaxScanFileCount));
+            OnPropertyChanged(nameof(MaxScanFileCountDisplay));
+        }
+    }
+
+    public string MaxScanFileCountDisplay => _shell.MaxScanFileCountDisplay;
+
+    public int MaxMemoryMb
+    {
+        get => _shell.MaxMemoryMb;
+        set
+        {
+            _shell.MaxMemoryMb = value;
+            OnPropertyChanged(nameof(MaxMemoryMb));
+        }
+    }
 
     public IRelayCommand OpenLogFolderCommand => _shell.OpenLogFolderCommand;
 

@@ -76,11 +76,16 @@ public sealed class MainWindowViewModel : ObservableObject
             {
                 if (e.PropertyName is nameof(ScanSettingsService.LargeFileThresholdMb)
                     or nameof(ScanSettingsService.LogRetentionDays)
-                    or nameof(ScanSettingsService.LogFileSizeLimitMb))
+                    or nameof(ScanSettingsService.LogFileSizeLimitMb)
+                    or nameof(ScanSettingsService.MaxScanFileCount)
+                    or nameof(ScanSettingsService.MaxMemoryMb))
                 {
                     OnPropertyChanged(nameof(LargeFileThresholdMb));
                     OnPropertyChanged(nameof(LogRetentionDays));
                     OnPropertyChanged(nameof(LogFileSizeLimitMb));
+                    OnPropertyChanged(nameof(MaxScanFileCount));
+                    OnPropertyChanged(nameof(MaxScanFileCountDisplay));
+                    OnPropertyChanged(nameof(MaxMemoryMb));
                 }
             };
         }
@@ -391,6 +396,41 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public int CustomScanTargetCount => ScanTargetOptions.Count(item => item.IsCustom);
 
+    public int MaxScanFileCount
+    {
+        get => _scanSettingsService.MaxScanFileCount;
+        set
+        {
+            if (_scanSettingsService.MaxScanFileCount == value)
+            {
+                return;
+            }
+
+            _scanSettingsService.MaxScanFileCount = Math.Max(0, value);
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(MaxScanFileCountDisplay));
+        }
+    }
+
+    public string MaxScanFileCountDisplay => MaxScanFileCount == 0
+        ? "Unlimited"
+        : MaxScanFileCount.ToString("N0");
+
+    public int MaxMemoryMb
+    {
+        get => _scanSettingsService.MaxMemoryMb;
+        set
+        {
+            if (_scanSettingsService.MaxMemoryMb == value)
+            {
+                return;
+            }
+
+            _scanSettingsService.MaxMemoryMb = Math.Clamp(value, 512, 8192);
+            OnPropertyChanged();
+        }
+    }
+
     public string ScanTargetStatusMessage
     {
         get => _scanTargetStatusMessage;
@@ -444,19 +484,15 @@ public sealed class MainWindowViewModel : ObservableObject
             try
             {
                 var orderedItems = result.Items.OrderByDescending(item => item.SizeBytes).ToList();
-                const int batchSize = 250;
+                const int yieldInterval = 2000;
 
-                for (var index = 0; index < orderedItems.Count; index += batchSize)
+                for (var index = 0; index < orderedItems.Count; index++)
                 {
-                    foreach (var item in orderedItems.Skip(index).Take(batchSize))
-                    {
-                        ScanItems.Add(item);
-                    }
+                    ScanItems.Add(orderedItems[index]);
 
-                    StatusMessage = $"Rendering results {Math.Min(index + batchSize, orderedItems.Count):N0}/{orderedItems.Count:N0}...";
-
-                    if (index + batchSize < orderedItems.Count)
+                    if ((index + 1) % yieldInterval == 0)
                     {
+                        StatusMessage = $"Rendering results {index + 1:N0}/{orderedItems.Count:N0}...";
                         await Task.Yield();
                     }
                 }
@@ -481,8 +517,17 @@ public sealed class MainWindowViewModel : ObservableObject
 
             ProcessedFileCount = result.TotalFileCount;
             TotalScannedBytes = result.TotalSizeBytes;
-            StatusMessage = $"Scan complete. {ProcessedFileCountDisplay} files found.";
-            CurrentPath = $"Completed at {result.CompletedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}";
+
+            if (result.WasLimitReached)
+            {
+                StatusMessage = $"Scan stopped (limit reached). {ProcessedFileCountDisplay} files found.";
+                CurrentPath = result.LimitReachedMessage ?? "A resource limit was reached during scanning.";
+            }
+            else
+            {
+                StatusMessage = $"Scan complete. {ProcessedFileCountDisplay} files found.";
+                CurrentPath = $"Completed at {result.CompletedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}";
+            }
 
             OnPropertyChanged(nameof(HasResults));
             OnPropertyChanged(nameof(CategoryCount));

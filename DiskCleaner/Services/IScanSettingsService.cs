@@ -13,6 +13,10 @@ public interface IScanSettingsService
 
     int LogFileSizeLimitMb { get; set; }
 
+    int MaxScanFileCount { get; set; }
+
+    int MaxMemoryMb { get; set; }
+
     ObservableCollection<ScanTargetOption> ScanTargetOptions { get; }
 
     bool TryAddCustomTarget(string rootPath, out ScanTargetOption? addedOption, out string message);

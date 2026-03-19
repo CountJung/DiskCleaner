@@ -38,6 +38,8 @@ public sealed partial class ScanSettingsService : ObservableObject, IScanSetting
         LargeFileThresholdMb = Math.Clamp(snapshot.LargeFileThresholdMb, 32, 2048);
         LogRetentionDays = Math.Clamp(snapshot.LogRetentionDays, 1, 60);
         LogFileSizeLimitMb = Math.Clamp(snapshot.LogFileSizeLimitMb, 1, 100);
+        MaxScanFileCount = Math.Max(0, snapshot.MaxScanFileCount);
+        MaxMemoryMb = snapshot.MaxMemoryMb >= 512 ? Math.Clamp(snapshot.MaxMemoryMb, 512, 8192) : 2048;
 
         foreach (var item in ScanTargetOptions)
         {
@@ -56,6 +58,12 @@ public sealed partial class ScanSettingsService : ObservableObject, IScanSetting
 
     [ObservableProperty]
     private int logFileSizeLimitMb = 10;
+
+    [ObservableProperty]
+    private int maxScanFileCount;
+
+    [ObservableProperty]
+    private int maxMemoryMb = 2048;
 
     public ObservableCollection<ScanTargetOption> ScanTargetOptions { get; }
 
@@ -142,6 +150,16 @@ public sealed partial class ScanSettingsService : ObservableObject, IScanSetting
         Save();
     }
 
+    partial void OnMaxScanFileCountChanged(int value)
+    {
+        Save();
+    }
+
+    partial void OnMaxMemoryMbChanged(int value)
+    {
+        Save();
+    }
+
     public AppSettingsSnapshot CreateSnapshot()
     {
         return new AppSettingsSnapshot
@@ -150,6 +168,8 @@ public sealed partial class ScanSettingsService : ObservableObject, IScanSetting
             LargeFileThresholdMb = LargeFileThresholdMb,
             LogRetentionDays = LogRetentionDays,
             LogFileSizeLimitMb = LogFileSizeLimitMb,
+            MaxScanFileCount = MaxScanFileCount,
+            MaxMemoryMb = MaxMemoryMb,
             HasSavedScanTargetSelection = true,
             EnabledTargetPaths = ScanTargetOptions
                 .Where(item => item.IsEnabled)

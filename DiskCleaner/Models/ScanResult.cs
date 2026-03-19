@@ -13,4 +13,8 @@ public sealed class ScanResult
     public required long TotalSizeBytes { get; init; }
 
     public required DateTime CompletedAt { get; init; }
+
+    public bool WasLimitReached { get; init; }
+
+    public string? LimitReachedMessage { get; init; }
 }

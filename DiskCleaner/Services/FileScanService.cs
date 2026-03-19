@@ -33,6 +33,10 @@ public sealed class FileScanService : IScanService
         var items = new List<ScanItem>();
         long totalSizeBytes = 0;
         var progressState = new ScanProgressState();
+        var maxFileCount = _scanSettingsService.MaxScanFileCount;
+        var maxMemoryBytes = (long)_scanSettingsService.MaxMemoryMb * 1024L * 1024L;
+        var limitReached = false;
+        string? limitMessage = null;
 
         var targets = _scanTargetProvider.GetConfiguredTargets(_scanSettingsService.ScanTargetOptions);
         Log.Information("Scan start. Target count: {TargetCount}", targets.Count);
@@ -47,7 +51,14 @@ public sealed class FileScanService : IScanService
             }
 
             Log.Information("Scanning target {DisplayName}: {RootPath}", target.DisplayName, target.RootPath);
-            ScanTarget(target, items, ref totalSizeBytes, cancellationToken, progress, progressState);
+            ScanTarget(target, items, ref totalSizeBytes, cancellationToken, progress, progressState, maxFileCount, maxMemoryBytes);
+
+            if (IsLimitReached(items.Count, maxFileCount, maxMemoryBytes, out limitMessage))
+            {
+                limitReached = true;
+                Log.Warning("Scan limit reached: {Message}", limitMessage);
+                break;
+            }
         }
 
         var summaries = items
@@ -73,7 +84,7 @@ public sealed class FileScanService : IScanService
             })
             .ToList();
 
-        Log.Information("Scan completed. Files: {FileCount}, Size: {TotalSizeBytes}", items.Count, totalSizeBytes);
+        Log.Information("Scan completed. Files: {FileCount}, Size: {TotalSizeBytes}, LimitReached: {LimitReached}", items.Count, totalSizeBytes, limitReached);
 
         progress?.Report(new ScanProgress
         {
@@ -90,7 +101,9 @@ public sealed class FileScanService : IScanService
             LargestItems = largestItems,
             TotalFileCount = items.Count,
             TotalSizeBytes = totalSizeBytes,
-            CompletedAt = DateTime.UtcNow
+            CompletedAt = DateTime.UtcNow,
+            WasLimitReached = limitReached,
+            LimitReachedMessage = limitMessage
         };
     }
 
@@ -100,7 +113,9 @@ public sealed class FileScanService : IScanService
         ref long totalSizeBytes,
         CancellationToken cancellationToken,
         IProgress<ScanProgress>? progress,
-        ScanProgressState progressState)
+        ScanProgressState progressState,
+        int maxFileCount,
+        long maxMemoryBytes)
     {
         if (File.Exists(target.RootPath))
         {
@@ -119,6 +134,11 @@ public sealed class FileScanService : IScanService
         while (directories.Count > 0)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (IsLimitReachedFast(items.Count, maxFileCount, maxMemoryBytes))
+            {
+                return;
+            }
 
             var currentDirectory = directories.Pop();
             if (ProtectedPathHelper.IsProtected(currentDirectory))
@@ -140,6 +160,12 @@ public sealed class FileScanService : IScanService
             foreach (var filePath in files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
+                if (IsLimitReachedFast(items.Count, maxFileCount, maxMemoryBytes))
+                {
+                    return;
+                }
+
                 ProcessFile(target, filePath, items, ref totalSizeBytes, progress, progressState);
             }
 
@@ -239,6 +265,41 @@ public sealed class FileScanService : IScanService
         public Stopwatch Stopwatch { get; } = Stopwatch.StartNew();
 
         public int LastReportedFileCount { get; set; }
+    }
+
+    private static bool IsLimitReachedFast(int currentFileCount, int maxFileCount, long maxMemoryBytes)
+    {
+        if (maxFileCount > 0 && currentFileCount >= maxFileCount)
+        {
+            return true;
+        }
+
+        if (maxMemoryBytes > 0 && currentFileCount > 0 && currentFileCount % 1000 == 0
+            && GC.GetTotalMemory(false) >= maxMemoryBytes)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsLimitReached(int currentFileCount, int maxFileCount, long maxMemoryBytes, out string? message)
+    {
+        message = null;
+
+        if (maxFileCount > 0 && currentFileCount >= maxFileCount)
+        {
+            message = $"Maximum file count ({maxFileCount:N0}) reached.";
+            return true;
+        }
+
+        if (maxMemoryBytes > 0 && GC.GetTotalMemory(false) >= maxMemoryBytes)
+        {
+            message = $"Memory usage exceeded {_scanSettingsService.MaxMemoryMb} MB limit.";
+            return true;
+        }
+
+        return false;
     }
 
     private static ScanCategory ClassifyFile(ScanCategory defaultCategory, FileInfo fileInfo, int largeFileThresholdMb)
